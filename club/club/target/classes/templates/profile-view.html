@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Student Profile - Campus Hub</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+<div class="container mt-5">
+  <div class="card shadow p-4">
+    <div class="row align-items-center">
+      <div class="col-md-3 text-center">
+        <img th:src="${user.profilePhotoUrl != null ? user.profilePhotoUrl : 'https://via.placeholder.com/150'}"
+             class="rounded-circle img-fluid border" alt="Profile Photo">
+      </div>
+      <div class="col-md-9">
+        <h2 th:text="${user.name}">Student Name</h2>
+        <p class="text-muted" th:text="${user.email}">Email@college.edu</p>
+        <hr>
+        <h5>Skills</h5>
+        <p th:text="${user.skills != null ? user.skills : 'No skills added yet.'}"></p>
+
+        <h5 class="mt-4">Enrolled Clubs</h5>
+        <div th:if="${#lists.isEmpty(enrolledClubs)}">
+          <p class="text-muted">Not part of any clubs yet.</p>
+        </div>
+        <div th:each="m : ${enrolledClubs}" class="badge bg-primary p-2 me-2 mb-2">
+          <span th:text="${m.club.name} + ' (' + ${m.roleInClub} + ')'">Club Name</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mt-3">
+    <a href="/home" class="btn btn-secondary">Back to Home</a>
+  </div>
+</div>
+<h5 class="mt-4">Enrolled Clubs</h5>
+<div class="list-group">
+  <div th:each="m : ${enrolledClubs}" class="list-group-item list-group-item-action">
+    <div class="d-flex w-100 justify-content-between">
+      <h6 class="mb-1" th:text="${m.club.name}">Club Name</h6>
+      <span class="badge bg-success" th:text="${m.roleInClub}">Role</span>
+    </div>
+    <small th:text="'Faculty: ' + ${m.club.creator.name}">Faculty Name</small>
+  </div>
+</div>
+</body>
+</html>

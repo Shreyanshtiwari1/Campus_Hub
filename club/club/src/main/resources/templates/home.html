@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Campus Connect - Home</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        .card-img-top, video {
+            object-fit: cover;
+            max-height: 400px;
+            width: 100%;
+        }
+        .feed-card {
+            transition: transform 0.2s;
+            border: none;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        .feed-card:hover { transform: scale(1.01); }
+        .navbar-custom { background-color: #0d6efd; padding: 10px 0; }
+    </style>
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark navbar-custom mb-4">
+    <div class="container">
+        <a class="navbar-brand font-weight-bold" th:href="@{/home}">Campus Hub</a>
+        <div class="navbar-nav ms-auto align-items-center">
+            <a class="nav-link" th:href="@{/home}">Home</a>
+            <a class="nav-link" th:href="@{/clubs}">All Clubs</a>
+            <a class="nav-link d-flex align-items-center" th:href="@{/profile/edit}">
+                <span class="me-2" th:text="${currentUser != null ? currentUser.name : 'Profile'}">Name</span>
+                <img th:src="${currentUser != null && currentUser.profilePhotoUrl != null ? currentUser.profilePhotoUrl : 'https://cdn-icons-png.flaticon.com/512/149/149071.png'}"
+                     class="rounded-circle" style="width: 32px; height: 32px; object-fit: cover; border: 1px solid white;">
+            </a>
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-outline-light btn-sm ms-2">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="text-center mb-5">
+        <h1>Welcome to the Campus Feed!</h1>
+        <p class="lead">See what's happening around campus today.</p>
+    </div>
+
+    <div class="card p-4 mb-5 shadow-sm border-0" style="border-radius: 15px;">
+        <h5 class="mb-3">Share something with the college...</h5>
+        <form th:action="@{/post/upload}" th:object="${newPost}" method="post">
+            <div class="mb-2">
+                <input type="text" th:field="*{mediaUrl}" class="form-control" placeholder="Paste Image or Video URL (.mp4) here..." required>
+            </div>
+            <div class="mb-3">
+                <input type="text" th:field="*{caption}" class="form-control" placeholder="Write a catchy caption...">
+            </div>
+            <button type="submit" class="btn btn-primary px-4">Post to Feed</button>
+        </form>
+    </div>
+
+    <div class="row justify-content-center">
+        <div th:each="post : ${posts}" th:if="${post != null}" class="col-md-7 mb-4">
+            <div class="card feed-card shadow-sm">
+                <div class="card-header bg-white border-0 py-3">
+                    <strong th:text="${post.student != null ? post.student.name : 'Campus User'}">Student Name</strong>
+                </div>
+
+                <img th:if="${post.mediaType == 'IMAGE'}" th:src="${post.mediaUrl}" class="card-img-top" alt="Post content">
+
+                <div th:if="${post.mediaType == 'VIDEO'}" class="ratio ratio-16x9">
+                    <video controls muted loop playsinline class="card-img-top">
+                        <source th:src="${post.mediaUrl}" type="video/mp4">
+                    </video>
+                </div>
+
+                <div class="card-body">
+                    <p class="card-text" th:text="${post.caption}">Caption text...</p>
+                    <small class="text-muted" th:if="${post.createdAt != null}"
+                           th:text="${#temporals.format(post.createdAt, 'dd-MM-yyyy HH:mm')}"></small>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(posts)}" class="text-center py-5">
+            <h3 class="text-muted">No posts yet. Be the first to upload!</h3>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
